@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+CLAUDE.md
+CLAUDE_INSTRUCTIONS.md
+e2e_screenshots/
+books/
+.worktrees/
+.cache/
+tools/
+data/
+data/rag.db
+data/chroma/
+
+# Eval harness run outputs
+eval_runs/

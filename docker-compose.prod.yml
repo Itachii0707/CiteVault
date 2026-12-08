@@ -1,0 +1,54 @@
+# Production compose — built images, no source mounts
+#
+# Usage:
+#   docker compose -f docker-compose.prod.yml up --build
+#   docker compose -f docker-compose.prod.yml down
+#
+# Frontend is served via nginx (port 3000) which proxies /api/ to the backend.
+# Data persists in a named Docker volume.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8001"
+    volumes:
+      - app-data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_OFFLINE_MODE=${APP_OFFLINE_MODE:-true}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GLM_API_KEY=${GLM_API_KEY:-}
+      - RETRIEVER_STRATEGY=${RETRIEVER_STRATEGY:-hybrid}
+      - QUERY_REWRITER_MODEL=${QUERY_REWRITER_MODEL:-}
+      # SECURITY: unset, src/config.py's allowed_origins() falls back to "*",
+      #           which is the right default for local dev against a Vite
+      #           server on another port and the wrong one for a deployed API.
+      #           nginx serves the frontend from :3000 and proxies /api/, so
+      #           that origin is the only one a browser needs. Override with
+      #           ALLOWED_ORIGINS=https://your.domain when deploying elsewhere.
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  app-data:
