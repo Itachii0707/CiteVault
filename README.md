@@ -122,7 +122,3 @@ npm.cmd run build
 ```
 
 ---
-
-## Attribution & Licensing
-
-See [NOTICE.md](NOTICE.md). Derived from `elkaix/rag-document-qa` (`db403fc`) by Mohamed Elkholy; upstream has no declared `LICENSE` file in that commit, so attribution is preserved in `NOTICE.md` without asserting an upstream license grant on the author's behalf.
